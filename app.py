@@ -1,4 +1,4 @@
-﻿import json
+import json
 import os
 import time
 import textwrap
@@ -396,7 +396,6 @@ def inject_app_css():
         border-radius: 4px;
     }
 
-
     /* ===== MHCRS PROFESSIONAL FRONTEND REFINEMENT ===== */
     .block-container { max-width: 1480px !important; padding-top: 1.35rem !important; }
     .stApp { background-color: #050811; }
@@ -417,7 +416,6 @@ def inject_app_css():
         background: rgba(16, 28, 48, .96);
         box-shadow: 0 0 24px rgba(56,189,248,.09);
     }
-    /* Uploaded image preview is a real Streamlit container, not a decorative HTML wrapper. */
     .st-key-uploaded-preview {
         position: relative;
         overflow: hidden;
@@ -516,7 +514,6 @@ def inject_app_css():
     .canvas-stage iframe { border-radius: 12px; }
     .history-strip { scrollbar-width: thin; }
 
-    /* Signature handwriting + live ink workspace motion */
     .signature-writing {
         width: min(230px, 26vw);
         height: 62px;
@@ -584,7 +581,6 @@ def inject_app_css():
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
-
     </style>
     """, unsafe_allow_html=True)
 
@@ -814,7 +810,7 @@ def render_merged_output_hero(res):
             <div class="hero-layout">
                 <div class="left-info">
                     <div class="top-meta">
-                        <span class="script-tag">Recognized Output • {res["subtitle"]}</span>
+                        <span class="script-tag">Recognized Output &bull; {res["subtitle"]}</span>
                         <span class="tier-pill">{res["tier_text"]}</span>
                     </div>
                     <div class="glyph-reveal">{res["pred_display"]}</div>
@@ -1027,7 +1023,7 @@ def render_animated_standby(mode_name, cfg, img_size, classes_text):
                 </div>
                 <div class="scan-line"></div>
             </div>
-            <div class="hud-badge">Neural Engine Armed • {cfg["subtitle"]}</div>
+            <div class="hud-badge">Neural Engine Armed &bull; {cfg["subtitle"]}</div>
             <div class="hud-title">Awaiting Character Input</div>
             <div class="hud-desc">{cfg["prompt_text"]}</div>
             <div class="wave-bars">
@@ -1243,7 +1239,7 @@ def render_rejection_card(rej, cfg):
             padding: 10px 16px;
         }}
         .tips li::before {{
-            content: "→";
+            content: "->";
             color: #fbbf24;
             margin-right: 8px;
         }}
@@ -1303,7 +1299,6 @@ def render_output_details(res):
     bars_html.append("</div>")
     st.markdown("".join(bars_html), unsafe_allow_html=True)
 
-    # These indicators are derived from the actual inference result, not fabricated metrics.
     st.markdown(f"""
     <div class="recognition-insight-grid">
         <div class="recognition-insight">
@@ -1344,38 +1339,43 @@ def render_output_details(res):
             st.markdown("**Top-8 Softmax Class Probabilities**")
             prob_df = pd.DataFrame(res["top8"])
             pred_display = res["pred_display"]
-            chart = alt.Chart(prob_df).mark_bar(
-                cornerRadiusTopLeft=6,
-                cornerRadiusTopRight=6,
-                size=22
-            ).encode(
-                x=alt.X("Class", sort=None, axis=alt.Axis(
-                    labelAngle=0,
-                    grid=False,
-                    labelColor="#cbd5e1",
-                    title=None,
-                    domain=False,
-                    ticks=False
-                )),
-                y=alt.Y("Probability", axis=alt.Axis(
-                    grid=True,
-                    gridColor="rgba(148,163,184,0.08)",
-                    labelColor="#64748b",
-                    title=None,
-                    domain=False,
-                    ticks=False
-                )),
-                color=alt.condition(
-                    alt.datum.Class == pred_display,
-                    alt.value("#38bdf8"),
-                    alt.value("rgba(148, 163, 184, 0.22)")
-                ),
-                tooltip=[
-                    alt.Tooltip("Class", title="Character"),
-                    alt.Tooltip("Probability", title="Confidence (%)", format=".2f")
-                ]
-            ).properties(height=210, width=380).configure_view(strokeWidth=0)
-            st.altair_chart(chart, use_container_width=True)
+            try:
+                chart = alt.Chart(prob_df).mark_bar(
+                    cornerRadiusTopLeft=6,
+                    cornerRadiusTopRight=6,
+                    size=22
+                ).encode(
+                    x=alt.X("Class", sort=None, axis=alt.Axis(
+                        labelAngle=0,
+                        grid=False,
+                        labelColor="#cbd5e1",
+                        title=None,
+                        domain=False,
+                        ticks=False
+                    )),
+                    y=alt.Y("Probability", axis=alt.Axis(
+                        grid=True,
+                        gridColor="rgba(148,163,184,0.08)",
+                        labelColor="#64748b",
+                        title=None,
+                        domain=False,
+                        ticks=False
+                    )),
+                    color=alt.condition(
+                        alt.datum.Class == pred_display,
+                        alt.value("#38bdf8"),
+                        alt.value("rgba(148, 163, 184, 0.22)")
+                    ),
+                    tooltip=[
+                        alt.Tooltip("Class", title="Character"),
+                        alt.Tooltip("Probability", title="Confidence (%)", format=".2f")
+                    ]
+                ).properties(height=210, width=380).configure_view(strokeWidth=0)
+                st.altair_chart(chart, use_container_width=True)
+            except Exception:
+                for row in res["top8"]:
+                    st.markdown(f"**{row['Class']}:** `{row['Probability']:.2f}%`")
+                    st.progress(min(max(float(row["Probability"]) / 100.0, 0.0), 1.0))
 
 
 # ==========================================
@@ -1396,20 +1396,20 @@ def show_about_project_modal():
 
     #### 2. Datasets & Data Splits
     Each script model was trained and evaluated on dedicated benchmark datasets with strict separation between training and unseen evaluation sets:
-    * **Digits - MNIST Dataset (10 Classes):**
-      * **Total Samples:** 70,000 grayscale images (`28x28` pixels)
-      * **Split:** 60,000 training images / 10,000 unseen test images
-    * **English - EMNIST Letters Dataset (26 Classes):**
-      * **Coverage:** All 26 isolated English letters (`A-Z`) evaluated using a stratified train / validation / test split across all 26 classes.
-    * **Urdu - UHaT (Urdu Handwritten Text) Dataset (40 Classes):**
-      * **Coverage:** 40 isolated Urdu character classes spanning *alif* (`ا`) through *bari yaa* (`ے`)
-      * **Resolution Choice (`48x48`):** Unlike digits and English alphabets, Urdu characters rely on small diacritical dots (*nuqtay*: 1, 2, or 3 dots above or below the primary stroke) to differentiate letters such as `ب`, `پ`, `ت`, `ٹ`, and `ث`. Resampling to `48x48` preserves fine dot separation that gets lost at `28x28`.
+- **Digits - MNIST Dataset (10 Classes):**
+  - **Total Samples:** 70,000 grayscale images (`28x28` pixels)
+  - **Split:** 60,000 training images / 10,000 unseen test images
+- **English - EMNIST Letters Dataset (26 Classes):**
+  - **Coverage:** All 26 isolated English letters (`A-Z`) evaluated using a stratified train / validation / test split across all 26 classes.
+- **Urdu - UHaT (Urdu Handwritten Text) Dataset (40 Classes):**
+  - **Coverage:** 40 isolated Urdu character classes spanning *alif* (`ا`) through *bari yaa* (`ے`)
+  - **Resolution Choice (`48x48`):** Unlike digits and English alphabets, Urdu characters rely on small diacritical dots (*nuqtay*: 1, 2, or 3 dots above or below the primary stroke) to differentiate letters such as `ب`, `پ`, `ت`, `ٹ`, and `ث`. Resampling to `48x48` preserves fine dot separation that gets lost at `28x28`.
 
     #### 3. Shared Preprocessing Pipeline
     Every drawing on the interactive canvas or uploaded image passes through `preprocessing.py` (automatically active):
-    1. **Background & Alpha Normalization (`to_ink_array`):** Converts transparent RGBA canvas strokes or white-paper uploads into uniform dark-background ink intensity.
-    2. **Tight Bounding-Box Cropping (`crop_to_ink`):** Removes empty margins around the character so off-center drawings are centered identically to dataset samples.
-    3. **Aspect-Preserving Square Fitting & Resampling:** Scales the cropped glyph cleanly into `28x28` (MNIST/EMNIST) or `48x48` (UHaT) and normalizes pixel values to `[0.0, 1.0]`.
+1. **Background & Alpha Normalization (`to_ink_array`):** Converts transparent RGBA canvas strokes or white-paper uploads into uniform dark-background ink intensity.
+2. **Tight Bounding-Box Cropping (`crop_to_ink`):** Removes empty margins around the character so off-center drawings are centered identically to dataset samples.
+3. **Aspect-Preserving Square Fitting & Resampling:** Scales the cropped glyph cleanly into `28x28` (MNIST/EMNIST) or `48x48` (UHaT) and normalizes pixel values to `[0.0, 1.0]`.
 
     #### 4. Model Performance Summary
     """)
@@ -1441,9 +1441,9 @@ def show_about_project_modal():
 
     st.markdown("""
     #### 5. Technologies & Tools Used
-    * **Deep Learning & Modeling:** Python, TensorFlow, Keras (Convolutional Neural Networks with Dropout regularization & Softmax classification)
-    * **Scientific Computing & Image Processing:** NumPy, Pillow (PIL), Scikit-Learn, Pandas
-    * **Frontend & Interactive Visualization:** Streamlit, HTML5 Drawable Canvas (`streamlit-drawable-canvas`), Altair, Custom CSS3 & SVG Animations
+- **Deep Learning & Modeling:** Python, TensorFlow, Keras (Convolutional Neural Networks with Dropout regularization & Softmax classification)
+- **Scientific Computing & Image Processing:** NumPy, Pillow (PIL), Scikit-Learn, Pandas
+- **Frontend & Interactive Visualization:** Streamlit, HTML5 Drawable Canvas (`streamlit-drawable-canvas`), Altair, Custom CSS3 & SVG Animations
 
     ---
     **Designed & Engineered by Muhammad Arslan**
@@ -1589,8 +1589,8 @@ def render_sidebar(cfg, resolved_path, img_size, fn_name, classes_text, history,
             st.markdown(f"**Data Split:** {cfg['split_text']}")
             st.markdown(f"**Test Accuracy:** `{cfg['accuracy_text']}`")
             st.markdown(f"**Macro F1 Score:** `{cfg['macro_f1_text']}`")
-            st.markdown(f"**Parameters / Epochs:** `{cfg['params_text']}` params • `{cfg['epochs_text']}` epochs")
-            st.markdown(f"**Session Telemetry:** `{len(history)} runs` • Avg Conf `{avg_conf}` • Avg Latency `{avg_latency}`")
+            st.markdown(f"**Parameters / Epochs:** `{cfg['params_text']}` params &bull; `{cfg['epochs_text']}` epochs")
+            st.markdown(f"**Session Telemetry:** `{len(history)} runs` &bull; Avg Conf `{avg_conf}` &bull; Avg Latency `{avg_latency}`")
             st.markdown(f"**Preprocessor:** `{fn_name}` (Auto-Invert & Shared Pipeline Active)")
             st.markdown(f"**Architecture:** `{cfg['arch_text']}`")
             st.markdown(f"**Weights File:** `{resolved_path if resolved_path else cfg['model_file']}`")
@@ -1629,7 +1629,7 @@ def render_recent_predictions():
                 {item["label"]}
             </div>
             <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #94a3b8;">
-                {item["confidence"]:.1f}% • +{item["margin"]:.1f}% gap
+                {item["confidence"]:.1f}% &bull; +{item["margin"]:.1f}% gap
             </div>
         </div>
         """))
@@ -1690,7 +1690,6 @@ def main():
     </div>
     """, unsafe_allow_html=True)
 
-    # Project overview metrics (display only; values come from the existing project configuration)
     metric_a, metric_b, metric_c, metric_d = st.columns(4, gap="small")
     overview_metrics = [
         ("ACTIVE SCRIPT", current_cfg["subtitle"], "Selected recognition engine"),
@@ -1713,7 +1712,7 @@ def main():
     st.markdown("""
     <div style="display:flex;align-items:center;gap:10px;margin:1.15rem 0 .85rem;">
         <div style="height:1px;flex:1;background:linear-gradient(90deg,rgba(56,189,248,.35),transparent);"></div>
-        <span style="font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.14em;color:#64748b;">RECOGNITION WORKSPACE · DRAW / SCAN / RECOGNIZE</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:.68rem;letter-spacing:.14em;color:#64748b;">RECOGNITION WORKSPACE &middot; DRAW / SCAN / RECOGNIZE</span>
         <div style="height:1px;flex:1;background:linear-gradient(90deg,transparent,rgba(129,140,248,.35));"></div>
     </div>
     """, unsafe_allow_html=True)
@@ -1786,28 +1785,23 @@ def main():
                 label_visibility="collapsed"
             )
             if uploaded_file is not None:
-                # Copy the uploaded bytes into PIL immediately. Streamlit reruns the script
-                # after upload, so seek to the beginning before decoding.
                 uploaded_file.seek(0)
                 input_pil = Image.open(uploaded_file).convert("RGBA")
                 image_w, image_h = input_pil.size
 
-                # IMPORTANT: use a genuine Streamlit container. Markdown <div> tags
-                # cannot wrap sibling Streamlit elements, which caused the preview
-                # to render outside the intended input panel in the previous UI.
                 with st.container(key="uploaded-preview"):
                     st.image(input_pil, width=320)
                     st.caption(
-                        f"{uploaded_file.name}  ·  {image_w} × {image_h}px  ·  "
+                        f"{uploaded_file.name}  &middot;  {image_w} x {image_h}px  &middot;  "
                         f"{uploaded_file.size / 1024:.1f} KB"
                     )
             else:
                 st.markdown("""
                 <div class="canvas-stage" style="min-height: 255px; flex-direction: column; color: #64748b; text-align: center;">
-                    <div style="font-size:2rem;margin-bottom:8px;">⌁</div>
+                    <div style="font-size:2rem;margin-bottom:8px;">&#8977;</div>
                     <div style="font-weight: 600; color: #cbd5e1; margin-bottom: 4px;">Your character preview will appear here</div>
                     <div style="font-size: 0.82rem;">Upload one isolated digit, English letter or Urdu character.</div>
-                    <div style="font-size: 0.72rem;color:#64748b;margin-top:8px;">PNG · JPG · JPEG · BMP</div>
+                    <div style="font-size: 0.72rem;color:#64748b;margin-top:8px;">PNG &middot; JPG &middot; JPEG &middot; BMP</div>
                 </div>
                 """, unsafe_allow_html=True)
             st.caption("For best results, upload one clearly written, isolated character.")
