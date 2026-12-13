@@ -154,14 +154,6 @@ streamlit run app.py
 
 **Retrain the models:** open the notebook, set the UHaT dataset path, and run all cells. It regenerates `preprocessing.py`, the models and the `_meta.json` files in `models/`.
 
-## Application Screenshots
-
-Add your screenshots to an `images/` folder and update the file names below.
-
-| Digits | English | Urdu |
-|:------:|:-------:|:----:|
-| ![Digits](images/digit.png) | ![English](images/english.png) | ![Urdu](images/urdu.png) |
-
 ## Limitations and Future Work
 
 **Limitations**
@@ -187,4 +179,3 @@ Python, TensorFlow / Keras, TensorFlow Datasets, NumPy, Pandas, Scikit-learn, Sc
 - MNIST: LeCun et al. (1998)
 - EMNIST: Cohen et al. (2017)
 - UHaT: Urdu handwritten character dataset
-- Supervisor: Mam Qamer Un Nisa, University of Rasul, Mandi Bahauddin
