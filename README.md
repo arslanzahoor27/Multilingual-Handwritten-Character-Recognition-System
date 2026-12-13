@@ -8,7 +8,7 @@ Recognize handwritten **digits (0-9)**, **English letters (A-Z)** and **40 Urdu 
 ![Domain](https://img.shields.io/badge/Domain-Computer%20Vision%20%7C%20OCR-green)
 
 > Semester project for **Artificial Intelligence (CMPC-403L)**, BS AI (Section B), University of Rasul, Mandi Bahauddin.
-> Author: **Muhammad Arslan** (Roll No: 25031504-052) | Supervisor: **Mam Qamer Un Nisa**
+> Author: **Muhammad Arslan**
 
 ---
 
